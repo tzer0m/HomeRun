@@ -4,6 +4,7 @@ using HomeRun.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System.Text.Json;
 
 namespace HomeRun.Pages
@@ -15,7 +16,8 @@ namespace HomeRun.Pages
     /// <param name="db">The database context.</param>
     /// <param name="history">The history service.</param>
     /// <param name="settingsService">The settings service.</param>
-    public class IndexModel(PlanService planService, AppDbContext db, HistoryService history, SettingsService settingsService) : PageModel
+    /// <param name="profile">The profile settings, for the fasting window, fasting targets and height.</param>
+    public class IndexModel(PlanService planService, AppDbContext db, HistoryService history, SettingsService settingsService, IOptions<ProfileOptions> profile) : PageModel
     {
         /// <summary>
         /// The JSON options used to send the weight graph data to the page.
@@ -118,8 +120,8 @@ namespace HomeRun.Pages
             FastingEnabled = (await settingsService.GetAsync()).FastingEnabled;
             List<WeightEntry> weights = await db.Weights.OrderBy(x => x.Date).ToListAsync();
             FastingPrompt = GetFastingPrompt(weights.Count > 0 ? weights[^1].Kilograms : null);
-            FastingWindow fasting = planService.Plan.Fasting;
-            WeightChartJson = JsonSerializer.Serialize(new { Weights = weights.Select(x => new { x.Date, x.Kilograms }), fasting.StopBelowKg, fasting.ResumeAboveKg, planService.Plan.HeightCm }, JsonOptions);
+            FastingWindow fasting = profile.Value.Fasting;
+            WeightChartJson = JsonSerializer.Serialize(new { Weights = weights.Select(x => new { x.Date, x.Kilograms }), fasting.StopBelowKg, fasting.ResumeAboveKg, profile.Value.HeightCm }, JsonOptions);
             Streak = HistoryService.GetStreak(await history.GetDaysAsync(Today));
             HashSet<string> done = (await db.Checklist.Where(x => x.Date == Today).Select(x => x.Item).ToListAsync()).ToHashSet();
             Items.Add(new ChecklistItem { Id = Stretching.Id, Name = Stretching.Name, Detail = $"{Stretching.Moves.Count} Moves", Done = done.Contains(Stretching.Id), HasSession = true });
@@ -226,7 +228,7 @@ namespace HomeRun.Pages
             Week = planService.GetCurrentWeek(Today);
             Workout = planService.GetWorkout(Today);
             Stretching = planService.Plan.Stretching;
-            FastingWindow fasting = planService.Plan.Fasting;
+            FastingWindow fasting = profile.Value.Fasting;
             TimeOnly time = TimeOnly.FromDateTime(now);
             Eating = time >= fasting.Start && time < fasting.End;
             DateTime target = Eating ? now.Date.Add(fasting.End.ToTimeSpan()) : (time < fasting.Start ? now.Date.Add(fasting.Start.ToTimeSpan()) : now.Date.AddDays(1).Add(fasting.Start.ToTimeSpan()));
@@ -240,7 +242,7 @@ namespace HomeRun.Pages
         /// <param name="latest">The most recent weigh-in in kilograms, or null if there are none.</param>
         private string GetFastingPrompt(decimal? latest)
         {
-            FastingWindow fasting = planService.Plan.Fasting;
+            FastingWindow fasting = profile.Value.Fasting;
             if (latest == null)
             {
                 return string.Empty;

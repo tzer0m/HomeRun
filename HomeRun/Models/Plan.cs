@@ -11,16 +11,6 @@ namespace HomeRun.Models
         public DateOnly StartDate { get; set; }
 
         /// <summary>
-        /// Height in centimetres, used to work out BMI, or null to hide BMI.
-        /// </summary>
-        public decimal? HeightCm { get; set; }
-
-        /// <summary>
-        /// The daily eating window.
-        /// </summary>
-        public FastingWindow Fasting { get; set; } = new FastingWindow();
-
-        /// <summary>
         /// The daily stretching routine.
         /// </summary>
         public Workout Stretching { get; set; } = new Workout();
@@ -44,19 +34,5 @@ namespace HomeRun.Models
         /// The progression for each week.
         /// </summary>
         public List<WeekProgression> Progression { get; set; } = [];
-
-        /// <summary>
-        /// Works out the BMI for a weight, or null if no height is set.
-        /// </summary>
-        /// <param name="kilograms">The weight in kilograms.</param>
-        public decimal? GetBmi(decimal kilograms)
-        {
-            if (HeightCm is not > 0)
-            {
-                return null;
-            }
-            decimal metres = HeightCm.Value / 100;
-            return Math.Round(kilograms / (metres * metres), 1);
-        }
     }
 }

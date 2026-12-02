@@ -1,6 +1,7 @@
 using HomeRun.Models;
 using HomeRun.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 
 namespace HomeRun.Pages
 {
@@ -8,8 +9,8 @@ namespace HomeRun.Pages
     /// Page model for the history page.
     /// </summary>
     /// <param name="history">The history service.</param>
-    /// <param name="planService">The plan service.</param>
-    public class HistoryModel(HistoryService history, PlanService planService) : PageModel
+    /// <param name="profile">The profile settings, for the height used in BMI.</param>
+    public class HistoryModel(HistoryService history, IOptions<ProfileOptions> profile) : PageModel
     {
         /// <summary>
         /// Every recorded day, newest first.
@@ -32,12 +33,12 @@ namespace HomeRun.Pages
         public int BestStreak { get; set; }
 
         /// <summary>
-        /// Works out the BMI for a weight, or null if no height is set in the plan.
+        /// Works out the BMI for a weight, or null if no height is set in the profile.
         /// </summary>
         /// <param name="kilograms">The weight in kilograms.</param>
         public decimal? GetBmi(decimal kilograms)
         {
-            return planService.Plan.GetBmi(kilograms);
+            return profile.Value.GetBmi(kilograms);
         }
 
         /// <summary>

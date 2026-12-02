@@ -6,7 +6,9 @@ A simple home workout site: a daily checklist with a fasting countdown, a timed 
 
 ## Plan
 
-The plan lives in `HomeRun/plan.json` and is edited by hand. It holds the start date, the fasting window, the daily stretching routine, the workouts, the weekly schedule and the 8-week progression. It is copied to the output folder on build.
+The plan lives in `HomeRun/plan.json` and is edited by hand. It holds the start date, the daily stretching routine, the workouts, the weekly schedule and the 8-week progression. It is copied to the output folder on build.
+
+Personal settings live in the `Profile` section of `appsettings.json`: `HeightCm` for BMI, and `Fasting` with the eating window (`Start`, `End`) and the weights for the fasting prompts (`StopBelowKg`, `ResumeAboveKg`).
 
 ## Development
 

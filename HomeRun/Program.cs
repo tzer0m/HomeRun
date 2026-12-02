@@ -19,6 +19,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.Configure<PlanOptions>(builder.Configuration.GetSection("Plan"));
 builder.Services.Configure<RunnerOptions>(builder.Configuration.GetSection("Runner"));
+builder.Services.Configure<ProfileOptions>(builder.Configuration.GetSection("Profile"));
 builder.Services.AddSingleton<PlanService>();
 builder.Services.AddScoped<HistoryService>();
 builder.Services.AddScoped<SettingsService>();

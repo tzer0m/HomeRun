@@ -1,4 +1,5 @@
 using HomeRun.Models;
+using Microsoft.Extensions.Options;
 using t0m.Ting;
 
 namespace HomeRun.Services
@@ -10,7 +11,8 @@ namespace HomeRun.Services
     /// <param name="scopeFactory">Used to create a scope per notification, since the history and settings services are scoped.</param>
     /// <param name="tingClient">The Ting notification client.</param>
     /// <param name="configuration">The configuration, used for the site URL opened when a notification is tapped.</param>
-    public class FastingNotificationService(PlanService planService, IServiceScopeFactory scopeFactory, TingClient tingClient, IConfiguration configuration) : BackgroundService
+    /// <param name="profile">The profile settings, for the fasting window.</param>
+    public class FastingNotificationService(PlanService planService, IServiceScopeFactory scopeFactory, TingClient tingClient, IConfiguration configuration, IOptions<ProfileOptions> profile) : BackgroundService
     {
         /// <summary>
         /// Waits for each eating window change and sends the matching notification, until the application shuts down.
@@ -18,7 +20,7 @@ namespace HomeRun.Services
         /// <param name="stoppingToken">Signals that the application is stopping.</param>
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            FastingWindow fasting = planService.Plan.Fasting;
+            FastingWindow fasting = profile.Value.Fasting;
             string? siteUrl = configuration["SiteUrl"];
             while (!stoppingToken.IsCancellationRequested)
             {
