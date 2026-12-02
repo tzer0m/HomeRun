@@ -98,7 +98,16 @@ if (stepsElement) {
         return;
       }
       const item = document.createElement("li");
-      item.textContent = x.detail ? `${x.title} - ${x.detail}` : x.title;
+      if (x.side) {
+        const tile = document.createElement("span");
+        tile.className = `side-tile small ${x.side.toLowerCase()}`;
+        tile.textContent = x.side[0];
+        item.append(tile);
+      }
+      item.append(x.title);
+      if (x.detail) {
+        item.append(` - ${x.detail}`);
+      }
       list.appendChild(item);
       items.push({ item, step: i });
     });
@@ -131,6 +140,10 @@ if (stepsElement) {
     get("round").textContent = step.round;
     get("round").style.visibility = step.round ? "visible" : "hidden";
     get("title").textContent = step.title;
+    // Left and right get a coloured tile, shown during the get ready countdown too.
+    const sided = step.kind === "ready" ? steps[index + 1] : step;
+    get("side").textContent = sided && sided.side ? sided.sideLabel : "";
+    get("side").className = sided && sided.side ? `side-tile ${sided.side.toLowerCase()}` : "side-tile d-none";
     get("title").className = step.kind === "work" ? "fs-3 fw-semibold" : "fs-3 fw-semibold text-info";
     get("run").classList.toggle("ready", step.kind === "ready");
     get("ring").style.strokeDashoffset = 0;

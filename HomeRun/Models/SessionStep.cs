@@ -44,5 +44,15 @@ namespace HomeRun.Models
         /// The slow lowering time in seconds, used to play the animation at the same tempo, or 0 for normal tempo.
         /// </summary>
         public int LowerSeconds { get; set; }
+
+        /// <summary>
+        /// Left or Right for moves done on each side, or empty if not per side.
+        /// </summary>
+        public string Side { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The side shown on the runner, such as Left Leg, or empty if not per side.
+        /// </summary>
+        public string SideLabel { get; set; } = string.Empty;
     }
 }

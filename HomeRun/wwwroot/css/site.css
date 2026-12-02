@@ -208,6 +208,32 @@ main {
   overflow: hidden;
 }
 
+.side-tile {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 0.375rem;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.side-tile.small {
+  margin: 0 0.4rem 0 0;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.side-tile.left {
+  background: #0d6efd;
+}
+
+.side-tile.right {
+  background: #dc3545;
+}
+
 .runner-main {
   display: flex;
   align-items: center;
