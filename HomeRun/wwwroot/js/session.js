@@ -70,7 +70,7 @@ if (stepsElement) {
     try {
       const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
       const result = response.ok ? await response.json() : null;
-      get("saved").textContent = result === null ? "Could not tick off on Today" : result.ticked ? "Ticked off on Today" : "";
+      get("saved").textContent = result === null ? "Could not tick off on Today" : result.ticked ? "Ticked off on Today" : "Not on today's checklist, so nothing was ticked off";
     } catch {
       get("saved").textContent = "Could not tick off on Today";
     }

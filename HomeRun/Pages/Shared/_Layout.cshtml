@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@using HomeRun.Services
+@inject PlanService PlanService
+<!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
@@ -19,6 +21,17 @@
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-page="/Index"><img src="~/icons/icon-192.png" alt="HomeRun" height="32" /></a>
                 <ul class="navbar-nav gap-2">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Activities</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/session/@PlanService.Plan.Stretching.Id">@PlanService.Plan.Stretching.Name</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            @foreach (Workout workout in PlanService.Plan.Workouts.Where(x => x.Type is WorkoutType.Strength or WorkoutType.Circuit))
+                            {
+                                <li><a class="dropdown-item" href="/session/@workout.Id">@workout.Name</a></li>
+                            }
+                        </ul>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" asp-area="" asp-page="/Schedule">Schedule</a>
                     </li>
