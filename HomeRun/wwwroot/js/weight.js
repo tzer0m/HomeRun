@@ -20,7 +20,7 @@
     const recent = points.filter((q) => q.time <= p.time && q.time > p.time - 7 * DAY);
     p.avg = recent.reduce((s, q) => s + q.kg, 0) / recent.length;
   });
-  let range = 30;
+  let range = 0;
 
   function el(name, attrs, parent) {
     const e = document.createElementNS(NS, name);
@@ -65,7 +65,7 @@
     const m = { l: 34, r: 36, t: 12, b: 22 };
     let lo = Math.min(...visible.map((p) => Math.min(p.kg, p.avg)));
     let hi = Math.max(...visible.map((p) => Math.max(p.kg, p.avg)));
-    const references = [{ kg: data.stopBelowKg, label: "Stop fasting" }, { kg: data.resumeAboveKg, label: "Fast again" }].filter((r) => r.kg != null && r.kg >= lo - 3 && r.kg <= hi + 3);
+    const references = [{ kg: data.stopBelowKg }, { kg: data.resumeAboveKg }].filter((r) => r.kg != null && r.kg >= lo - 3 && r.kg <= hi + 3);
     references.forEach((r) => {
       lo = Math.min(lo, r.kg);
       hi = Math.max(hi, r.kg);
@@ -91,7 +91,6 @@
     // Fasting thresholds as dashed reference lines.
     for (const r of references) {
       el("line", { x1: m.l, x2: width - m.r, y1: y(r.kg), y2: y(r.kg), stroke: COLOURS.reference, "stroke-width": 1, "stroke-dasharray": "4 4" }, svg);
-      text(`${r.label} · ${r.kg} kg`, { x: m.l + 4, y: y(r.kg) - 4, "font-size": 10 }, svg);
     }
 
     // Weigh-ins as dots, then the 7-day average over the top with its latest value at the end.
