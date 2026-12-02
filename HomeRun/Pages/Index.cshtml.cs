@@ -4,6 +4,7 @@ using HomeRun.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace HomeRun.Pages
 {
@@ -16,6 +17,11 @@ namespace HomeRun.Pages
     /// <param name="settingsService">The settings service.</param>
     public class IndexModel(PlanService planService, AppDbContext db, HistoryService history, SettingsService settingsService) : PageModel
     {
+        /// <summary>
+        /// The JSON options used to send the weight graph data to the page.
+        /// </summary>
+        private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
         /// <summary>
         /// Today's date.
         /// </summary>
@@ -97,6 +103,11 @@ namespace HomeRun.Pages
         public string FastingPrompt { get; set; } = string.Empty;
 
         /// <summary>
+        /// The weight graph data as JSON: every weigh-in oldest first, the fasting thresholds and the height for BMI.
+        /// </summary>
+        public string WeightChartJson { get; set; } = "{}";
+
+        /// <summary>
         /// Loads today's workout, stretching, other exercise, fasting state and whether weight is recorded.
         /// </summary>
         public async Task OnGetAsync()
@@ -105,8 +116,10 @@ namespace HomeRun.Pages
             WeightEntry? entry = await db.Weights.FirstOrDefaultAsync(x => x.Date == Today);
             Weight = entry?.Kilograms;
             FastingEnabled = (await settingsService.GetAsync()).FastingEnabled;
-            decimal? latest = await db.Weights.OrderByDescending(x => x.Date).Select(x => (decimal?)x.Kilograms).FirstOrDefaultAsync();
-            FastingPrompt = GetFastingPrompt(latest);
+            List<WeightEntry> weights = await db.Weights.OrderBy(x => x.Date).ToListAsync();
+            FastingPrompt = GetFastingPrompt(weights.Count > 0 ? weights[^1].Kilograms : null);
+            FastingWindow fasting = planService.Plan.Fasting;
+            WeightChartJson = JsonSerializer.Serialize(new { Weights = weights.Select(x => new { x.Date, x.Kilograms }), fasting.StopBelowKg, fasting.ResumeAboveKg, planService.Plan.HeightCm }, JsonOptions);
             Streak = HistoryService.GetStreak(await history.GetDaysAsync(Today));
             HashSet<string> done = (await db.Checklist.Where(x => x.Date == Today).Select(x => x.Item).ToListAsync()).ToHashSet();
             Items.Add(new ChecklistItem { Id = Stretching.Id, Name = Stretching.Name, Detail = $"{Stretching.Moves.Count} Moves", Done = done.Contains(Stretching.Id), HasSession = true });

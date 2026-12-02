@@ -8,7 +8,8 @@ namespace HomeRun.Pages
     /// Page model for the history page.
     /// </summary>
     /// <param name="history">The history service.</param>
-    public class HistoryModel(HistoryService history) : PageModel
+    /// <param name="planService">The plan service.</param>
+    public class HistoryModel(HistoryService history, PlanService planService) : PageModel
     {
         /// <summary>
         /// Every recorded day, newest first.
@@ -29,6 +30,15 @@ namespace HomeRun.Pages
         /// The longest streak of complete days.
         /// </summary>
         public int BestStreak { get; set; }
+
+        /// <summary>
+        /// Works out the BMI for a weight, or null if no height is set in the plan.
+        /// </summary>
+        /// <param name="kilograms">The weight in kilograms.</param>
+        public decimal? GetBmi(decimal kilograms)
+        {
+            return planService.Plan.GetBmi(kilograms);
+        }
 
         /// <summary>
         /// Loads the history and streaks.
