@@ -34,6 +34,11 @@ namespace HomeRun.Pages
         public string StepsJson { get; set; } = "[]";
 
         /// <summary>
+        /// The estimated total time for the session in minutes, counting timed steps and a rough time for each rep.
+        /// </summary>
+        public int EstimatedMinutes { get; set; }
+
+        /// <summary>
         /// Builds the steps for the requested workout.
         /// </summary>
         /// <param name="id">The workout or stretching ID.</param>
@@ -45,7 +50,9 @@ namespace HomeRun.Pages
                 return NotFound();
             }
             Workout = workout;
-            StepsJson = JsonSerializer.Serialize(workout.BuildSteps(options.Value.TransitionSeconds), JsonOptions);
+            List<SessionStep> steps = workout.BuildSteps(options.Value.TransitionSeconds);
+            StepsJson = JsonSerializer.Serialize(steps, JsonOptions);
+            EstimatedMinutes = Math.Max(1, (int)Math.Round(steps.Sum(x => x.Seconds + x.EstimatedSeconds) / 60.0));
             return Page();
         }
 

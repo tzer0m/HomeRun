@@ -54,5 +54,10 @@ namespace HomeRun.Models
         /// The side shown on the runner, such as Left Leg, or empty if not per side.
         /// </summary>
         public string SideLabel { get; set; } = string.Empty;
+
+        /// <summary>
+        /// A rough time in seconds for rep based moves, used for the session's estimated total, or 0 for timed steps.
+        /// </summary>
+        public int EstimatedSeconds { get; set; }
     }
 }

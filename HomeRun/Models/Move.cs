@@ -155,7 +155,7 @@ namespace HomeRun.Models
             if (Type == MoveType.Reps)
             {
                 string lowering = LowerSeconds > 0 ? $", {LowerSeconds}s Lowering" : string.Empty;
-                return new SessionStep { Kind = StepKind.Work, Title = Name, Detail = $"{Range(Reps, RepsMax)} Reps{EachText}{lowering}", Description = Description, Round = progress, Move = Name, LowerSeconds = LowerSeconds };
+                return new SessionStep { Kind = StepKind.Work, Title = Name, Detail = $"{Range(Reps, RepsMax)} Reps{EachText}{lowering}", Description = Description, Round = progress, Move = Name, LowerSeconds = LowerSeconds, EstimatedSeconds = Reps * (Each == null ? 1 : 2) * (LowerSeconds > 0 ? LowerSeconds + 2 : 3) };
             }
             string sideLabel = side.Length == 0 ? string.Empty : $"{side} {Each}";
             return new SessionStep { Kind = StepKind.Work, Title = Name, Detail = $"{Seconds}s", Description = Description, Seconds = Seconds, Round = progress, Move = Name, Side = side, SideLabel = sideLabel };

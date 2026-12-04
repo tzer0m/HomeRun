@@ -7,11 +7,12 @@
 <div id="start" class="card text-center">
     <div class="card-body py-4">
         <h1 class="page-title">@Model.Workout.Name</h1>
-        <div class="page-sub mb-3">@(Model.Workout.Summary.Length > 0 ? Model.Workout.Summary : $"{Model.Workout.Moves.Count} Moves")</div>
+        <div class="page-sub mb-3">@(Model.Workout.Summary.Length > 0 ? Model.Workout.Summary : $"{Model.Workout.Moves.Count} Moves") · About @Model.EstimatedMinutes Min</div>
         <button id="start-button" class="btn btn-primary btn-lg px-5" type="button">Start</button>
     </div>
 </div>
 <div id="run" class="runner text-center d-none">
+    <div class="item-sub">@Model.Workout.Name · About @Model.EstimatedMinutes Min</div>
     <div class="progress">
         <div id="progress" class="progress-bar" style="width: 0%"></div>
     </div>
