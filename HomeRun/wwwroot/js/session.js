@@ -171,14 +171,14 @@ if (stepsElement) {
     const seconds = Math.ceil(left / 1000);
     get("step-countdown").textContent = format(seconds);
     get("ring").style.strokeDashoffset = 339.3 * (1 - left / total);
-    // A rest or get ready ending, so a move starting, plays the low beep then the high one; a move ending plays them the other way round.
+    // A move starting gets a low beep at 1 second left then a high one at zero; a move ending gets one low beep at zero.
     const ending = steps[index].kind === "work";
-    if (seconds === 1 && seconds !== lastBeep) {
+    if (!ending && seconds === 1 && seconds !== lastBeep) {
       lastBeep = seconds;
-      beep(ending ? 1320 : 880, 150);
+      beep(880, 150);
     }
     if (left === 0) {
-      beep(ending ? 880 : 1320, 150);
+      beep(ending ? 520 : 1320, 150);
       goTo(index + 1);
     }
   }
