@@ -100,7 +100,7 @@ namespace HomeRun.Pages
         public bool FastingEnabled { get; set; }
 
         /// <summary>
-        /// A suggestion to switch fasting off or back on based on the latest weigh-in, or empty if there is none.
+        /// A suggestion to switch fasting off or back on based on the 7-day average weight, or empty if there is none.
         /// </summary>
         public string FastingPrompt { get; set; } = string.Empty;
 
@@ -119,7 +119,7 @@ namespace HomeRun.Pages
             Weight = entry?.Kilograms;
             FastingEnabled = (await settingsService.GetAsync()).FastingEnabled;
             List<WeightEntry> weights = await db.Weights.OrderBy(x => x.Date).ToListAsync();
-            FastingPrompt = GetFastingPrompt(weights.Count > 0 ? weights[^1].Kilograms : null);
+            FastingPrompt = GetFastingPrompt(GetWeeklyAverage(weights));
             FastingWindow fasting = profile.Value.Fasting;
             WeightChartJson = JsonSerializer.Serialize(new { Weights = weights.Select(x => new { x.Date, x.Kilograms }), fasting.StopBelowKg, fasting.ResumeAboveKg, profile.Value.HeightCm }, JsonOptions);
             Streak = HistoryService.GetStreak(await history.GetDaysAsync(Today));
@@ -237,23 +237,37 @@ namespace HomeRun.Pages
         }
 
         /// <summary>
+        /// Averages every weigh-in in the 7 days up to the latest one, the same as the weight graph, or null if there are none in the last week.
+        /// </summary>
+        /// <param name="weights">Every weigh-in, oldest first.</param>
+        private decimal? GetWeeklyAverage(List<WeightEntry> weights)
+        {
+            if (weights.Count == 0 || weights[^1].Date <= Today.AddDays(-7))
+            {
+                return null;
+            }
+            DateOnly from = weights[^1].Date.AddDays(-7);
+            return weights.Where(x => x.Date > from).Average(x => x.Kilograms);
+        }
+
+        /// <summary>
         /// Builds the prompt to switch fasting off when under the stop weight, or back on when over the resume weight.
         /// </summary>
-        /// <param name="latest">The most recent weigh-in in kilograms, or null if there are none.</param>
-        private string GetFastingPrompt(decimal? latest)
+        /// <param name="average">The 7-day average weight in kilograms, or null if there are no recent weigh-ins.</param>
+        private string GetFastingPrompt(decimal? average)
         {
             FastingWindow fasting = profile.Value.Fasting;
-            if (latest == null)
+            if (average == null)
             {
                 return string.Empty;
             }
-            if (FastingEnabled && latest < fasting.StopBelowKg)
+            if (FastingEnabled && average < fasting.StopBelowKg)
             {
-                return $"Under {fasting.StopBelowKg:0.0} kg, you can switch fasting off";
+                return $"7-day average under {fasting.StopBelowKg:0.0} kg, you can switch fasting off";
             }
-            if (!FastingEnabled && latest > fasting.ResumeAboveKg)
+            if (!FastingEnabled && average > fasting.ResumeAboveKg)
             {
-                return $"Over {fasting.ResumeAboveKg:0.0} kg, time to fast again";
+                return $"7-day average over {fasting.ResumeAboveKg:0.0} kg, time to fast again";
             }
             return string.Empty;
         }
